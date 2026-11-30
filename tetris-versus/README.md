@@ -15,9 +15,13 @@ cd client && npm install && cp .env.example .env && npm run dev
 Abra http://localhost:5174 em duas abas. Para jogar em computadores diferentes
 na mesma rede, configure `VITE_WS_URL=ws://IP_DO_SERVIDOR:3001` e
 `VITE_API_URL=http://IP_DO_SERVIDOR:3001` no `client/.env`; no outro computador,
-acesse `http://IP_DO_SERVIDOR:5174`. O servidor Vite já escuta na rede local.
+acesse `http://IP_DO_SERVIDOR:5174`. Sem essas variáveis, o front usa o mesmo
+host do link para conectar ao backend. Libere as portas 5174 e 3001 no firewall.
 
-Sem `DATABASE_URL` o jogo funciona normalmente, só não grava o ranking.
+O backend carrega `DATABASE_URL` de `.env` ou `.env.local` na raiz do projeto.
+`neon env pull` preenche esse arquivo após o login. Sem `DATABASE_URL` o jogo
+funciona normalmente, só não grava o ranking. Execute `npm run build` na raiz
+para validar o build do front e a sintaxe do servidor.
 
 ## Deploy
 1. **Neon**: crie um projeto e copie a connection string (`postgresql://...`). A tabela é criada sozinha.

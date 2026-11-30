@@ -1,9 +1,22 @@
 // Neon (PostgreSQL). Se DATABASE_URL não existir, o jogo funciona sem ranking.
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
 import pg from 'pg';
 
+const arquivosEnv = ['.env', '.env.local'].map((nome) =>
+  fileURLToPath(new URL(`../../${nome}`, import.meta.url))
+);
+const arquivoEnv = arquivosEnv.find(existsSync);
+if (arquivoEnv) dotenv.config({ path: arquivoEnv });
+
 const url = process.env.DATABASE_URL;
+const connectionString = url ? new URL(url) : null;
+if (connectionString?.searchParams.get('sslmode') === 'require') {
+  connectionString.searchParams.set('sslmode', 'verify-full');
+}
 const pool = url
-  ? new pg.Pool({ connectionString: url, ssl: { rejectUnauthorized: false }, max: 3 })
+  ? new pg.Pool({ connectionString: connectionString.href, max: 3 })
   : null;
 
 export async function iniciarBanco() {
@@ -36,13 +49,8 @@ export async function salvarPartida({ vencedor, perdedor }) {
 
 export async function ultimasPartidas() {
   if (!pool) return [];
-  try {
-    const { rows } = await pool.query(
-      'SELECT id, vencedor, perdedor, pontos_vencedor, pontos_perdedor, criada_em FROM partidas ORDER BY id DESC LIMIT 10'
-    );
-    return rows;
-  } catch (e) {
-    console.error('Erro ao ler ranking:', e.message);
-    return [];
-  }
+  const { rows } = await pool.query(
+    'SELECT id, vencedor, perdedor, pontos_vencedor, pontos_perdedor, criada_em FROM partidas ORDER BY id DESC LIMIT 10'
+  );
+  return rows;
 }

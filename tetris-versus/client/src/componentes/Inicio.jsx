@@ -6,12 +6,16 @@ export default function Inicio({ conectado, erro, enviar }) {
   const [nome, setNome] = useState('');
   const [codigo, setCodigo] = useState('');
   const [ranking, setRanking] = useState([]);
+  const [erroRanking, setErroRanking] = useState(false);
 
   useEffect(() => {
     fetch(`${API_URL}/api/ranking`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error('Ranking indisponível');
+        return r.json();
+      })
       .then(setRanking)
-      .catch(() => setRanking([]));
+      .catch(() => setErroRanking(true));
   }, []);
 
   const criar = () => enviar({ tipo: 'criar', nome });
@@ -71,7 +75,7 @@ export default function Inicio({ conectado, erro, enviar }) {
 
       <section className="inicio-ranking">
         <h2>Últimas partidas</h2>
-        <Ranking partidas={ranking} />
+        {erroRanking ? <p className="aviso-erro">Não foi possível carregar o ranking.</p> : <Ranking partidas={ranking} />}
       </section>
     </main>
   );

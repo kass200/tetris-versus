@@ -20,7 +20,13 @@ const servidor = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (req.url === '/api/ranking') {
     res.setHeader('Content-Type', 'application/json');
-    res.end(JSON.stringify(await ultimasPartidas()));
+    try {
+      res.end(JSON.stringify(await ultimasPartidas()));
+    } catch (e) {
+      console.error('Erro ao ler ranking:', e.message);
+      res.statusCode = 503;
+      res.end(JSON.stringify({ erro: 'Ranking indisponível no momento.' }));
+    }
   } else {
     res.setHeader('Content-Type', 'text/plain');
     res.end('Tetris Versus - servidor ativo');
