@@ -1,0 +1,25 @@
+services:
+  # Backend: WebSocket + regras do jogo + ranking
+  - type: web
+    name: tetris-versus-servidor
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DATABASE_URL
+        sync: false # cole aqui a connection string do Neon no painel do Render
+
+  # Front-end React (site estático)
+  - type: web
+    name: tetris-versus
+    runtime: static
+    rootDir: client
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_WS_URL
+        sync: false # wss://SEU-BACKEND.onrender.com
+      - key: VITE_API_URL
+        sync: false # https://SEU-BACKEND.onrender.com
