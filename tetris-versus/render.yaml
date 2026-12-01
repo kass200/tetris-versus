@@ -4,18 +4,29 @@ services:
     name: tetris-versus-servidor
     runtime: node
     plan: free
-    rootDir: server
+    rootDir: tetris-versus/server
     buildCommand: npm install
     startCommand: npm start
     envVars:
       - key: DATABASE_URL
         sync: false # cole aqui a connection string do Neon no painel do Render
 
+  # Backend alternativo, com o mesmo protocolo, em Java/Spring Boot.
+  - type: web
+    name: tetris-versus-servidor-java
+    runtime: docker
+    plan: free
+    rootDir: tetris-versus/server-spring
+    dockerfilePath: Dockerfile
+    envVars:
+      - key: DATABASE_URL
+        sync: false # opcional; sem banco, o jogo funciona sem ranking persistente
+
   # Front-end React (site estático)
   - type: web
     name: tetris-versus
     runtime: static
-    rootDir: client
+    rootDir: tetris-versus/client
     buildCommand: npm install && npm run build
     staticPublishPath: dist
     envVars:
